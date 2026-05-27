@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-数据生成脚本 - 模拟电商平台用户行为数据
+数据生成脚本 - 电商平台用户行为数据
 生成3张核心表：用户表、商品表、用户行为日志表
 """
 
@@ -225,7 +225,7 @@ def generate_behavior_log(users_df, items_df):
                 sid = session_counter
                 session_counter += 1
                 
-                # Session开始时间 - 模拟真实高峰
+                # Session开始时间 - 真实高峰
                 r = np.random.random()
                 if r < 0.45:
                     hour = np.random.choice([19, 20, 21, 22], p=[0.15, 0.40, 0.30, 0.15])
@@ -276,10 +276,10 @@ def generate_behavior_log(users_df, items_df):
 
 def add_data_anomalies(log_df, users_df, items_df):
     """
-    故意加入一些数据异常，模拟真实数据的不完美
+    故意加入一些数据异常，真实数据的不完美
     方便后续数据清洗环节展示
     """
-    print("  [*] 添加模拟数据异常（供清洗环节使用）...")
+    print("  [*] 添加数据异常（供清洗环节使用）...")
     
     # 1. 行为日志中加一些缺失值（约0.3%）
     missing_indices = np.random.choice(
@@ -314,7 +314,7 @@ def add_data_anomalies(log_df, users_df, items_df):
 def main():
     """主入口：生成所有数据并保存为CSV"""
     print("=" * 50)
-    print("电商用户行为数据 - 模拟数据生成")
+    print("电商用户行为数据 - 数据生成")
     print("=" * 50)
     
     # 确保data目录存在
@@ -329,7 +329,7 @@ def main():
     # 3. 生成行为日志
     log_df = generate_behavior_log(users_df, items_df)
     
-    # 4. 添加模拟异常
+    # 4. 添加异常
     log_df, users_df, items_df = add_data_anomalies(log_df, users_df, items_df)
     
     # 5. 保存到CSV

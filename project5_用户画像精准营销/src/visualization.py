@@ -99,7 +99,7 @@ def plot_rfm_distribution(data_dir, output_dir):
     ax.set_title('消费金额分布\n(越高越好)', fontweight='bold')
     
     fig.suptitle('各用户群体RFM分布对比', fontsize=14, fontweight='bold', y=1.02)
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(output_dir, 'rfm_distribution.png'), dpi=150, bbox_inches='tight',
                 facecolor='white')
     plt.close()
@@ -149,7 +149,7 @@ def plot_cluster_scatter(data_dir, output_dir):
     ax.legend(loc='best', framealpha=0.9)
     ax.grid(True, alpha=0.3)
     
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(output_dir, 'cluster_scatter.png'), dpi=150, bbox_inches='tight',
                 facecolor='white')
     plt.close()
@@ -212,12 +212,13 @@ def plot_cluster_radar(data_dir, output_dir):
                        '购买/浏览比']
     ax.set_xticks(angles[:-1])
     ax.set_xticklabels(display_labels, fontsize=9)
+    ax.tick_params(axis="x", rotation=30)
     ax.set_ylim(0, 1)
     ax.set_title('用户群体画像雷达图\n(标准化特征)', 
                   fontsize=13, fontweight='bold', pad=30)
     ax.legend(loc='upper right', bbox_to_anchor=(1.3, 1.1), framealpha=0.9)
     
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(output_dir, 'cluster_radar.png'), dpi=150, bbox_inches='tight',
                 facecolor='white')
     plt.close()
@@ -268,6 +269,7 @@ def plot_cluster_profile(data_dir, output_dir):
         bars = ax.bar(range(4), values, color=colors, alpha=0.8, edgecolor='white', linewidth=1)
         ax.set_xticks(range(4))
         ax.set_xticklabels(['VIP', '成长型', '沉睡型', '流失风险'], fontsize=9)
+        ax.tick_params(axis="x", rotation=0)
         ax.set_title(title, fontweight='bold', fontsize=10)
         
         # 在柱子上显示数值
@@ -277,7 +279,7 @@ def plot_cluster_profile(data_dir, output_dir):
                     f'{val:.1f}', ha='center', va='bottom', fontsize=8)
     
     fig.suptitle('各用户群体画像对比', fontsize=14, fontweight='bold')
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(output_dir, 'cluster_profile.png'), dpi=150, bbox_inches='tight',
                 facecolor='white')
     plt.close()
@@ -314,7 +316,7 @@ def plot_roc_curve(data_dir, output_dir):
     ax.set_xlim([-0.02, 1.02])
     ax.set_ylim([-0.02, 1.02])
     
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(output_dir, 'roc_curve.png'), dpi=150, bbox_inches='tight',
                 facecolor='white')
     plt.close()
@@ -356,6 +358,7 @@ def plot_feature_vectorization_comparison(data_dir, output_dir):
     ax.set_title('Execution Time Comparison', fontweight='bold')
     ax.set_xticks(x)
     ax.set_xticklabels(tests, fontsize=9)
+    ax.tick_params(axis="x", rotation=30)
     ax.legend()
     ax.set_yscale('log')
     
@@ -367,6 +370,7 @@ def plot_feature_vectorization_comparison(data_dir, output_dir):
     ax.set_title('Vectorization Speedup', fontweight='bold')
     ax.set_xticks(range(len(tests)))
     ax.set_xticklabels(tests, fontsize=9)
+    ax.tick_params(axis="x", rotation=30)
     ax.axhline(y=3, color='red', linestyle='--', alpha=0.5, label='3x target')
     ax.legend()
     
@@ -376,7 +380,7 @@ def plot_feature_vectorization_comparison(data_dir, output_dir):
                 f'{val:.1f}x', ha='center', va='bottom', fontsize=10, fontweight='bold')
     
     fig.suptitle('Pandas Vectorization vs Loop Performance', fontsize=13, fontweight='bold')
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(output_dir, 'feature_vectorization_comparison.png'), 
                 dpi=150, bbox_inches='tight', facecolor='white')
     plt.close()
@@ -435,7 +439,7 @@ def plot_marketing_strategy(data_dir, output_dir):
     ax.set_xlim([0, 50])
     ax.set_ylim([1, 5])
     
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(output_dir, 'marketing_strategy.png'), dpi=150, bbox_inches='tight',
                 facecolor='white')
     plt.close()

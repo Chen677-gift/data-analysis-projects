@@ -133,7 +133,7 @@ def plot_dau_trend(logs_df, save_path=None):
     ax.legend(loc='upper left', fontsize=10)
     ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter('%m-%d'))
     plt.xticks(rotation=45, ha='right')
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
@@ -200,7 +200,7 @@ def plot_conversion_funnel(logs_df, save_path=None):
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
     ax.spines['bottom'].set_visible(False)
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
@@ -290,7 +290,7 @@ def plot_retention_heatmap(logs_df, users_df, save_path=None):
         ax.set_yticklabels(plot_df.index)
     
     ax.set_xlabel('注册后天数', fontsize=12)
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
@@ -368,7 +368,7 @@ def plot_rfm_distribution(segment_df, save_path=None):
 #     ax2.set_title('用户群体分布(高价值红色高亮)', fontsize=13, fontweight='bold')
     
     plt.suptitle('RFM用户价值分群分析', fontsize=15, fontweight='bold', y=1.02)
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
@@ -376,10 +376,23 @@ def plot_rfm_distribution(segment_df, save_path=None):
     plt.close()
 
 
+def _group_small_categories(series, threshold=0.03):
+    """将占比低于threshold的类别合并为'其他'，避免饼图拥挤"""
+    total = series.sum()
+    pct = series / total
+    # 保留大于阈值的类别
+    keep = series[pct >= threshold].copy()
+    # 合并小于阈值的类别
+    other = series[pct < threshold].sum()
+    if other > 0:
+        keep['其他'] = other
+    return keep
+
+
 def plot_category_pie(logs_df, items_df, save_path=None):
     """
     图5: 品类偏好饼图
-    展示各品类在行为中的占比
+    展示各品类在行为中的占比（小类别自动合并为"其他"，防止标签拥挤）
     """
     print("  [图表5/6] 生成 品类偏好饼图...")
     
@@ -387,30 +400,62 @@ def plot_category_pie(logs_df, items_df, save_path=None):
     merged = pd.merge(logs_df, items_df[['item_id', 'category_name']], 
                        on='item_id', how='left')
     
-    # 各品类浏览量
-    cat_view = merged[merged['event_type'] == 'view']['category_name'].value_counts()
-    # 各品类销量(支付次数)
-    cat_pay = merged[merged['event_type'] == 'pay']['category_name'].value_counts()
+    # 各品类浏览量（合并小类别）
+    cat_view_raw = merged[merged['event_type'] == 'view']['category_name'].value_counts()
+    cat_view = _group_small_categories(cat_view_raw, threshold=0.03)
     
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 7))
+    # 各品类销量（合并小类别）
+    cat_pay_raw = merged[merged['event_type'] == 'pay']['category_name'].value_counts()
+    cat_pay = _group_small_categories(cat_pay_raw, threshold=0.03)
+    
+    # 增大画布，给标签留足空间
+    fig = plt.figure(figsize=(18, 9))
+    gs = fig.add_gridspec(1, 2, wspace=0.35)
+    ax1 = fig.add_subplot(gs[0, 0])
+    ax2 = fig.add_subplot(gs[0, 1])
+    
+    # 统一配色方案
+    pie_colors = ['#2E86AB', '#E94F37', '#F18F01', '#4CAF50', '#A23B72',
+                  '#6C5CE7', '#00B894', '#FD79A8', '#E17055', '#74B9FF']
+    
+    def draw_pie(ax, data, colors, title):
+        """绘制单个饼图，带explode拉开小类别"""
+        # 计算explode：最大类别不拉，其余按大小拉开
+        max_val = data.max()
+        explode = [0.08 if v < max_val * 0.3 else 0.02 for v in data.values]
+        
+        wedges, texts, autotexts = ax.pie(
+            data.values,
+            labels=data.index,
+            autopct='%1.1f%%',
+            colors=colors[:len(data)],
+            startangle=90,
+            explode=explode,
+            pctdistance=0.75,       # 百分比文字位置（更靠近中心）
+            labeldistance=1.15,     # 标签位置（远离饼图，避免重叠）
+            textprops={'fontsize': 11, 'fontweight': 'bold'},
+            wedgeprops={'edgecolor': 'white', 'linewidth': 2}
+        )
+        # 百分比文字样式
+        for t in autotexts:
+            t.set_fontsize(10)
+            t.set_fontweight('normal')
+            t.set_color('#333333')
+        # 标签文字样式
+        for t in texts:
+            t.set_fontsize(11)
+        
+        ax.set_title(title, fontsize=14, fontweight='bold', pad=15)
     
     # 左图:浏览量分布
-    colors1 = plt.cm.Blues(np.linspace(0.4, 0.9, len(cat_view)))
-    ax1.pie(cat_view.values, labels=cat_view.index, autopct='%1.1f%%',
-            colors=colors1, startangle=90, textprops={'fontsize': 10})
-    ax1.set_title('各品类浏览量占比', fontsize=13, fontweight='bold')
-    
+    draw_pie(ax1, cat_view, pie_colors, '各品类浏览量占比')
     # 右图:销量分布
-    colors2 = plt.cm.Oranges(np.linspace(0.4, 0.9, len(cat_pay)))
-    ax2.pie(cat_pay.values, labels=cat_pay.index, autopct='%1.1f%%',
-            colors=colors2, startangle=90, textprops={'fontsize': 10})
-    ax2.set_title('各品类销量占比', fontsize=13, fontweight='bold')
+    draw_pie(ax2, cat_pay, pie_colors, '各品类销量占比')
     
-    plt.suptitle('用户品类偏好分析', fontsize=15, fontweight='bold', y=1.02)
-    plt.tight_layout()
+    fig.suptitle('用户品类偏好分析', fontsize=16, fontweight='bold', y=0.98)
     
     if save_path:
-        plt.savefig(save_path, dpi=150, bbox_inches='tight')
+        plt.savefig(save_path, dpi=150, bbox_inches='tight', facecolor='white')
         print(f"    已保存: {save_path}")
     plt.close()
 
@@ -488,7 +533,7 @@ def plot_hourly_distribution(logs_df, save_path=None):
     ax2.grid(True, alpha=0.3)
     
     plt.suptitle('用户24小时活跃行为分析', fontsize=15, fontweight='bold', y=1.02)
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')

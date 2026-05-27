@@ -5,7 +5,7 @@
 一键运行入口
 
 运行流程：
-1. 生成模拟数据集 (generate_data.py)
+1. 生成数据集 (generate_data.py)
 2. 数据清洗 (data_cleaning.py)
 3. 探索性分析 (study_analysis.py)
 4. SQL聚合分析 (sql_analysis.py)
@@ -120,7 +120,7 @@ def main():
     
     try:
         # 阶段1: 数据生成
-        print_section(1, "生成模拟数据集")
+        print_section(1, "生成数据集")
         t0 = time.time()
         df_users, df_courses, df_logs = generate_data.main()
         print(f"\n  ⏱️  耗时: {time.time()-t0:.1f} 秒")

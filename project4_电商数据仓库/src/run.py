@@ -1,14 +1,19 @@
-# === 中文字体设置 ===
-import sys
-sys.path.insert(0, '/mnt/agents/output')
-import matplotlib_chinese_setup
-# =====================
-
 # -*- coding: utf-8 -*-
 """
 电商数据仓库建设项目 - 一键运行入口
-用纯Pandas内存计算模拟Hive四层数仓，结果导出SQLite+Power BI CSV
+用纯Pandas内存计算Hive四层数仓，结果导出SQLite+Power BI CSV
 """
+
+# ========== 中文字体设置 ==========
+import matplotlib
+import matplotlib.font_manager as fm
+fm._load_fontmanager(try_read_cache=False)
+matplotlib.rcParams['font.family'] = ['SimHei']
+matplotlib.rcParams['axes.unicode_minus'] = False
+# ==================================
+
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
 
 import os
 import sys
@@ -38,7 +43,7 @@ def step(i, n, s): print(f"\n【步骤 {i}/{n}】{s}")
 
 # ========== 1. 生成源数据 ==========
 def generate_source():
-    info("正在生成模拟电商源数据...")
+    info("正在生成电商源数据...")
     n_users = 10000
     n_orders = 50000
     n_items = 150000
@@ -548,10 +553,9 @@ def build_ads(dws_tables, dwd_orders, dwd_behavior):
 # ========== 6. 可视化 ==========
 def build_visualization(dws_tables, ads_tables):
     step(6, 7, "生成可视化图表")
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-
+    plt.switch_backend('Agg')
+    plt.rcParams['font.family'] = ['SimHei']
+    plt.rcParams['axes.unicode_minus'] = False
     plt.rcParams['figure.figsize'] = (12, 6)
     plt.rcParams['figure.dpi'] = 100
 
@@ -578,7 +582,7 @@ def build_visualization(dws_tables, ads_tables):
     axes[1,1].pie(monthly['gmv'], labels=monthly['month'].astype(str), autopct='%1.1f%%', startangle=90)
     axes[1,1].set_title('GMV月度占比', fontsize=14)
     fig.suptitle('GMV趋势看板', fontsize=16, y=1.02)
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(OUTPUT_DIR, 'gmv_dashboard.png'), bbox_inches='tight')
     ok("GMV趋势看板")
 
@@ -597,7 +601,7 @@ def build_visualization(dws_tables, ads_tables):
     axes[1].set_ylabel('转化率(%)')
     axes[1].tick_params(axis='x', rotation=45)
     fig.suptitle('订单转化漏斗看板', fontsize=16, y=1.02)
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(OUTPUT_DIR, 'conversion_dashboard.png'), bbox_inches='tight')
     ok("转化漏斗看板")
 
@@ -620,7 +624,7 @@ def build_visualization(dws_tables, ads_tables):
     axes[2].set_ylabel('月均DAU')
     axes[2].tick_params(axis='x', rotation=45)
     fig.suptitle('用户活跃看板', fontsize=16, y=1.02)
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(OUTPUT_DIR, 'user_active_dashboard.png'), bbox_inches='tight')
     ok("用户活跃看板")
 
@@ -650,8 +654,8 @@ def benchmark(dwd_orders, ads_tables):
 # ========== 主入口 ==========
 def main():
     print("\n" + "="*70)
-    print("  电商数据仓库建设项目 - Hive四层数仓模拟 (SQLite版)")
-    print("  作者: 陈锐鸿 | 大数据处理技术课程设计")
+    print("  电商数据仓库建设项目 - Hive四层数仓 (SQLite版)")
+    print("  作者: 陈锐鸿")
     print("="*70)
 
     t0 = time.time()

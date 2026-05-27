@@ -671,10 +671,11 @@ print("\n  导出Power BI数据...")
 for sql, filename, header in [
     ("SELECT * FROM ads_gmv_daily ORDER BY dt", "pb_gmv_trend.csv",
      "#dt:日期,gmv:成交额,order_cnt:订单数,paid_user_cnt:支付人数,avg_order_amount:客单价,gmv_last_day:昨日GMV,gmv_mom_pct:环比%,gmv_7d_ma:7日均值,yr:年,mth:月,wk:周,weekday:星期"),
-    ("SELECT dt, uv, click_uv, cart_uv, order_uv, order_cnt, gmv, uv_to_click_rate, click_to_cart_rate, cart_to_order_rate, uv_to_order_rate, avg_order_value FROM dws_gmv_decompose ORDER BY dt", "pb_conversion_funnel.csv",
+    # pb_conversion_funnel.csv 用中文格式 - 静态漏斗，展示最新一天数据
+    ("SELECT dt, uv, click_uv, cart_uv, order_uv, order_cnt, gmv, uv_to_click_rate, click_to_cart_rate, cart_to_order_rate, uv_to_order_rate, avg_order_value FROM dws_gmv_decompose ORDER BY dt", "pb_funnel_daily.csv",
      "#dt:日期,uv:访客数,click_uv:点击人数,cart_uv:加购人数,order_uv:下单人数,order_cnt:订单数,gmv:成交额,uv_to_click_rate:UV->点击%,click_to_cart_rate:点击->加购%,cart_to_order_rate:加购->下单%,uv_to_order_rate:总转化率%,avg_order_value:客单价"),
-    ("SELECT * FROM ads_dau ORDER BY dt", "pb_user_active.csv",
-     "#dt:日期,dau:日活跃用户,total_events:总事件数,session_cnt:会话数,avg_session_duration:平均会话时长秒,wau_7d:7日活跃"),
+    ("SELECT dt, dau, wau_7d as wau, mau_30d as mau, total_events, session_cnt FROM ads_dau ORDER BY dt", "pb_user_active.csv",
+     "#dt:日期,dau:日活跃用户,wau:周活跃用户,mau:月活跃用户,total_events:总事件数,session_cnt:会话数"),
     ("SELECT r.user_id, r.rfm_segment, r.r_score, r.f_score, r.m_score, r.recency, r.frequency, r.monetary, l.value_segment, l.est_ltv_24m, l.arpu_monthly FROM dws_rfm_segment r LEFT JOIN dws_user_ltv l ON r.user_id = l.user_id ORDER BY r.monetary DESC", "pb_user_value.csv",
      "#user_id:用户ID,rfm_segment:RFM分层,r_score:R评分,f_score:F评分,m_score:M评分,recency:距今天数,frequency:购买次数,monetary:累计消费,value_segment:价值分层,est_ltv_24m:预估LTV,arpu_monthly:月均ARPU"),
 ]:
@@ -684,6 +685,68 @@ for sql, filename, header in [
         f.write(header + '\n')
     df.to_csv(filepath, index=False, encoding='utf-8-sig', mode='a')
     print(f"  ✓ {filename}: {len(df)} 行")
+
+# 生成静态漏斗图数据（取最新一天）
+try:
+    df_funnel = query("SELECT * FROM dws_gmv_decompose ORDER BY dt DESC LIMIT 1")
+    if len(df_funnel) > 0:
+        row = df_funnel.iloc[0]
+        funnel_static = pd.DataFrame({
+            '漏斗环节': ['浏览商品', '点击商品', '加入购物车', '生成订单', '完成支付'],
+            '用户数': [int(row['uv']), int(row['click_uv']), int(row['cart_uv']), int(row['order_uv']), int(row['order_cnt'])],
+            '环节转化率': [100.0, row['uv_to_click_rate'], row['click_to_cart_rate'], row['cart_to_order_rate'], row['uv_to_order_rate']]
+        })
+        funnel_static.to_csv(os.path.join(POWERBI_DIR, 'pb_conversion_funnel.csv'), index=False, encoding='utf-8-sig')
+        print(f"  ✓ pb_conversion_funnel.csv: {len(funnel_static)} 行 (静态漏斗)")
+except Exception as e:
+    print(f"  ! pb_conversion_funnel.csv 生成失败: {e}")
+
+# 留存热力图数据 - 从ads_retention_avg导出
+try:
+    df_retention_powerbi = query("SELECT * FROM ads_retention_avg ORDER BY cohort_date")
+    # 转换为cohort热力图格式
+    cohort_cols = ['cohort_date', 'd1_rate', 'd3_rate', 'd7_rate', 'd14_rate', 'd30_rate']
+    available_cols = [c for c in cohort_cols if c in df_retention_powerbi.columns]
+    if len(available_cols) >= 2 and len(df_retention_powerbi) > 0:
+        df_retention_powerbi[available_cols].to_csv(
+            os.path.join(POWERBI_DIR, 'pb_retention_cohort.csv'), 
+            index=False, encoding='utf-8-sig'
+        )
+        print(f"  ✓ pb_retention_cohort.csv: {len(df_retention_powerbi)} 行 (留存热力图)")
+    else:
+        # 如果没有ads_retention_avg表，从用户注册和订单数据计算
+        print("  → 从原始数据计算留存...")
+        users_reg = query("SELECT user_id, register_date FROM dwd_dim_user WHERE register_date IS NOT NULL")
+        orders = query("SELECT user_id, order_date FROM dwd_fact_orders WHERE order_date IS NOT NULL")
+        if len(users_reg) > 0 and len(orders) > 0:
+            users_reg['register_date'] = pd.to_datetime(users_reg['register_date'])
+            orders['order_date'] = pd.to_datetime(orders['order_date'])
+            # 按注册周分组
+            users_reg['cohort_week'] = users_reg['register_date'].dt.to_period('W').astype(str)
+            # 计算留存
+            retention_data = []
+            for cohort, group in users_reg.groupby('cohort_week'):
+                total = len(group)
+                if total < 10:
+                    continue
+                row = {'cohort_date': str(cohort)}
+                reg_users = set(group['user_id'].values)
+                for day in [1, 3, 7, 14, 30]:
+                    retained = orders[
+                        (orders['user_id'].isin(reg_users)) &
+                        (orders['order_date'] >= pd.Timestamp(cohort).start_time) &
+                        (orders['order_date'] <= pd.Timestamp(cohort).start_time + pd.Timedelta(days=day))
+                    ]['user_id'].nunique()
+                    row[f'd{day}_rate'] = round(retained / total * 100, 2)
+                retention_data.append(row)
+            if retention_data:
+                pd.DataFrame(retention_data).to_csv(
+                    os.path.join(POWERBI_DIR, 'pb_retention_cohort.csv'),
+                    index=False, encoding='utf-8-sig'
+                )
+                print(f"  ✓ pb_retention_cohort.csv: {len(retention_data)} 行 (从原始数据计算)")
+except Exception as e:
+    print(f"  ! pb_retention_cohort.csv 生成失败: {e}")
 
 # ============ 第6步：可视化 ============
 print("\n【第6步】可视化看板")

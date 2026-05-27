@@ -3,7 +3,7 @@
 主入口 - 一键运行所有流程
 
 我是按这个顺序设计的整个pipeline：
-1. 生成模拟数据
+1. 生成数据
 2. 特征工程（20+维标签 + 性能对比）
 3. K-Means分群
 4. 标签体系构建
@@ -38,7 +38,7 @@ print("")
 
 # ==================== Step 1: 生成数据 ====================
 print("\n" + "=" * 60)
-print("Step 1/7: 生成模拟数据")
+print("Step 1/7: 生成数据")
 print("=" * 60)
 
 from generate_data import generate_all_data

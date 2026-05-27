@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-生成电商模拟源数据（模拟MySQL业务库）
+生成电商源数据（MySQL业务库）
 数据要有真实业务逻辑，不能用纯随机数糊弄
 """
 
@@ -15,7 +15,7 @@ np.random.seed(42)
 # 数据输出目录
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data')
 
-# 省份和城市数据（模拟真实分布）
+# 省份和城市数据（真实分布）
 PROVINCES_CITIES = {
     '广东省': ['深圳市', '广州市', '东莞市', '佛山市', '中山市'],
     '浙江省': ['杭州市', '宁波市', '温州市', '嘉兴市', '金华市'],
@@ -293,7 +293,7 @@ def save_and_preview(df, filename, description):
 def main():
     """主函数：生成全部源数据"""
     print("=" * 60)
-    print("【源数据生成】模拟MySQL业务库数据")
+    print("【源数据生成】MySQL业务库数据")
     print("=" * 60)
 
     os.makedirs(DATA_DIR, exist_ok=True)

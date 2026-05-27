@@ -125,7 +125,7 @@ def plot_hourly_distribution(df_logs):
     ax2.set_ylabel('星期', fontsize=11)
     ax2.set_title('学习时段热力图', fontsize=13, fontweight='bold')
     
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(OUTPUT_DIR, 'hourly_distribution.png'), dpi=200, bbox_inches='tight')
     plt.close()
     print(f"     ✓ 已保存: hourly_distribution.png")
@@ -158,7 +158,7 @@ def plot_completion_rate(df_logs, df_courses):
     cat_colors = {'编程': '#E74C3C', '数据': '#2E86C1', '设计': '#27AE60', '语言': '#F39C12'}
     bar_colors = [cat_colors.get(cat, '#7F8C8D') for cat in df_stats['category']]
     
-    fig, ax = plt.subplots(figsize=(10, 6))
+    fig, ax = plt.subplots(figsize=(14, 8))
     
     bars = ax.barh(range(len(df_stats)), df_stats['completion_rate'], color=bar_colors, 
                    edgecolor='white', linewidth=0.5, alpha=0.85, height=0.7)
@@ -185,7 +185,7 @@ def plot_completion_rate(df_logs, df_courses):
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
     
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(OUTPUT_DIR, 'completion_rate.png'), dpi=200, bbox_inches='tight')
     plt.close()
     print(f"     ✓ 已保存: completion_rate.png")
@@ -269,7 +269,7 @@ def plot_stuck_vs_completion(df_logs, df_courses):
     ax.spines['right'].set_visible(False)
     ax.grid(True, alpha=0.3)
     
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(OUTPUT_DIR, 'stuck_vs_completion.png'), dpi=200, bbox_inches='tight')
     plt.close()
     print(f"     ✓ 已保存: stuck_vs_completion.png")
@@ -312,7 +312,7 @@ def plot_study_duration_dist(df_logs):
     ax2.spines['top'].set_visible(False)
     ax2.spines['right'].set_visible(False)
     
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(OUTPUT_DIR, 'study_duration_dist.png'), dpi=200, bbox_inches='tight')
     plt.close()
     print(f"     ✓ 已保存: study_duration_dist.png")
@@ -362,7 +362,7 @@ def plot_device_preference(df_logs, df_users):
     ax2.spines['top'].set_visible(False)
     ax2.spines['right'].set_visible(False)
     
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(OUTPUT_DIR, 'device_preference.png'), dpi=200, bbox_inches='tight')
     plt.close()
     print(f"     ✓ 已保存: device_preference.png")
@@ -425,7 +425,7 @@ def plot_weekly_trend(df_logs):
     lines2, labels2 = ax2_twin.get_legend_handles_labels()
     ax2.legend(lines1 + lines2, labels1 + labels2, loc='upper left')
     
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     plt.savefig(os.path.join(OUTPUT_DIR, 'weekly_trend.png'), dpi=200, bbox_inches='tight')
     plt.close()
     print(f"     ✓ 已保存: weekly_trend.png")

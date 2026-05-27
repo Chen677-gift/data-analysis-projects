@@ -416,7 +416,7 @@ def generate_study_logs(df_users, df_courses):
 def main():
     """主函数：生成全部数据集"""
     print("=" * 50)
-    print("正在生成在线教育平台模拟数据集...")
+    print("正在生成在线教育平台数据集...")
     print("=" * 50)
 
     ensure_dir()

@@ -77,7 +77,7 @@ def compare_models(results_dict, output_dir="../output"):
     print(f"  ★ GradientBoosting 相比 LR 提升: {improvement:.1f} 个百分点")
 
     # 绘制对比柱状图
-    fig, ax = plt.subplots(figsize=(10, 6))
+    fig, ax = plt.subplots(figsize=(14, 8))
     x = np.arange(len(metrics_df))
     width = 0.2
     colors = ["#3498db", "#2ecc71", "#e74c3c", "#f39c12"]
@@ -91,13 +91,14 @@ def compare_models(results_dict, output_dir="../output"):
 
     ax.set_xticks(x)
     ax.set_xticklabels(metrics_df["模型"], fontsize=11)
+    ax.tick_params(axis="x", rotation=30)
     ax.set_ylabel("分数", fontsize=12)
     ax.set_title("三模型指标对比", fontsize=14, fontweight="bold")
     ax.legend(loc="lower right")
     ax.set_ylim(0, 1.15)
     ax.grid(axis="y", alpha=0.3)
 
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     save_path = os.path.join(output_dir, "model_comparison_bar.png")
     plt.savefig(save_path, dpi=150, bbox_inches="tight")
     plt.close()
@@ -130,7 +131,7 @@ def plot_roc_curves(results_dict, output_dir="../output"):
     ax.set_xlim([0, 1])
     ax.set_ylim([0, 1])
 
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     save_path = os.path.join(output_dir, "roc_comparison.png")
     plt.savefig(save_path, dpi=150, bbox_inches="tight")
     plt.close()
@@ -155,6 +156,7 @@ def plot_confusion_matrix(best_result, output_dir="../output"):
     ax.set_xticks([0, 1])
     ax.set_yticks([0, 1])
     ax.set_xticklabels(["流失(0)", "留存(1)"])
+    ax.tick_params(axis="x", rotation=0)
     ax.set_yticklabels(["流失(0)", "留存(1)"])
 
     # 在每个格子里显示数值
@@ -166,7 +168,7 @@ def plot_confusion_matrix(best_result, output_dir="../output"):
                    color="white" if cm[i, j] > thresh else "black",
                    fontsize=14, fontweight="bold")
 
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     save_path = os.path.join(output_dir, "confusion_matrix.png")
     plt.savefig(save_path, dpi=150, bbox_inches="tight")
     plt.close()
@@ -206,7 +208,7 @@ def plot_score_distribution(results_dict, output_dir="../output"):
         ax.legend(fontsize=8)
         ax.grid(alpha=0.3)
 
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     save_path = os.path.join(output_dir, "score_distribution.png")
     plt.savefig(save_path, dpi=150, bbox_inches="tight")
     plt.close()

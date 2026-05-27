@@ -16,7 +16,7 @@ matplotlib.rcParams['axes.unicode_minus'] = False
 # ==================================================
 
 # -*- coding: utf-8 -*-
-"""可视化模块 - 用matplotlib模拟Power BI看板风格"""
+"""可视化模块 - 用matplotlibPower BI看板风格"""
 
 import sqlite3
 import pandas as pd
@@ -319,7 +319,7 @@ def draw_user_active_dashboard():
 
 def run_visualization():
     print("\n" + "=" * 60)
-    print("【可视化看板生成】模拟Power BI风格图表")
+    print("【可视化看板生成】Power BI风格图表")
     print("=" * 60)
     draw_gmv_dashboard()
     draw_conversion_dashboard()

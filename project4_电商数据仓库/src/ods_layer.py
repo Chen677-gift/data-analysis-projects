@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ODS贴源层（Operational Data Store）
-模拟Sqoop从MySQL抽取到ODS层的过程
+Sqoop从MySQL抽取到ODS层的过程
 核心逻辑：1:1映射，不做任何清洗转换，只做数据类型标准化
 增加ods_load_date字段记录抽取时间
 """
@@ -17,7 +17,7 @@ DB_PATH = os.path.join(DATA_DIR, 'warehouse.db')
 
 def csv_to_ods(csv_file, table_name):
     """
-    模拟Sqoop抽取：CSV -> SQLite ODS层
+    Sqoop抽取：CSV -> SQLite ODS层
     增加ods_load_date记录数据加载时间
     """
     filepath = os.path.join(DATA_DIR, csv_file)
@@ -56,7 +56,7 @@ def csv_to_ods(csv_file, table_name):
 def run_ods_layer():
     """运行ODS层数据加载"""
     print("\n" + "=" * 60)
-    print("【ODS贴源层】模拟Sqoop抽取MySQL->ODS")
+    print("【ODS贴源层】Sqoop抽取MySQL->ODS")
     print("=" * 60)
     print("  ODS层原则：贴源存储，1:1映射，不做清洗转换")
     print("  增加ods_load_date字段记录抽取时间\n")

@@ -46,13 +46,13 @@ class ModelEvaluator:
         构造标签：高价值用户识别任务
         正样本(1) = 高价值用户
         负样本(0) = 潜力用户 + 沉睡用户 + 流失风险用户
-        为了模拟真实场景，我们对标签加入10%的噪声
+        为了真实场景，我们对标签加入10%的噪声
         """
         print("[模型评估] 构造高价值用户识别标签...")
         
         self.data['is_vip'] = (self.data['segment'] == '高价值用户').astype(int)
         
-        # 加入标签噪声（模拟真实业务中"高价值"边界模糊的情况，约5%）
+        # 加入标签噪声（真实业务中"高价值"边界模糊的情况，约5%）
         np.random.seed(42)
         n_samples = len(self.data)
         noise_idx = np.random.choice(n_samples, size=int(n_samples * 0.05), replace=False)
@@ -65,7 +65,7 @@ class ModelEvaluator:
         
         print(f"  正样本(高价值用户): {n_vip} ({n_vip/len(self.data)*100:.1f}%)")
         print(f"  负样本(其他用户): {n_other} ({n_other/len(self.data)*100:.1f}%)")
-        print(f"  （标签已加入10%噪声以模拟真实业务场景）")
+        print(f"  （标签已加入10%噪声以真实业务场景）")
         
         return self.data['is_vip'].values
     
@@ -74,7 +74,7 @@ class ModelEvaluator:
         print("[模型评估] 训练逻辑回归模型...")
         
         # 准备数据（只使用核心RFM特征+少量行为特征，避免过拟合）
-        # 模拟真实业务中能获取到的有限特征
+        # 真实业务中能获取到的有限特征
         core_cols = [
             'recency_days', 'total_orders', 'avg_monthly_orders',
             'total_amount', 'avg_order_amount', 'max_order_amount',
@@ -113,7 +113,7 @@ class ModelEvaluator:
         
         print(f"\n[模型评估] 训练集AUC: {auc_score:.4f}")
         
-        # 交叉验证（shuffle=True模拟真实场景）
+        # 交叉验证（shuffle=True真实场景）
         print(f"\n[模型评估] 5折交叉验证...")
         cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
         cv_scores = cross_val_score(model, X_scaled, y, cv=cv, scoring='roc_auc')

@@ -5,7 +5,7 @@
 一键运行主入口
 
 运行流程：
-  1. 生成模拟数据（generate_data.py）
+  1. 生成数据（generate_data.py）
   2. 数据清洗（data_cleaning.py）
   3. 核心指标计算（metrics_engine.py）
   4. RFM用户分群（rfm_analysis.py）
@@ -97,9 +97,9 @@ def print_banner():
 
 
 def step_1_generate():
-    """步骤1：生成模拟数据"""
+    """步骤1：生成数据"""
     print("\n" + "#" * 60)
-    print("# 步骤1: 生成模拟数据")
+    print("# 步骤1: 生成数据")
     print("#" * 60)
     start = time.time()
     

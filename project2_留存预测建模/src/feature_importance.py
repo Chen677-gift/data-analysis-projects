@@ -112,7 +112,7 @@ def plot_feature_importance(feat_imp, output_dir="../output", top_n=10):
            horizontalalignment="right",
            bbox=dict(boxstyle="round,pad=0.5", facecolor="#fff3cd", edgecolor="#ffc107"))
 
-    plt.tight_layout()
+    plt.tight_layout(pad=2.5)
     save_path = os.path.join(output_dir, "feature_importance.png")
     plt.savefig(save_path, dpi=150, bbox_inches="tight")
     plt.close()
